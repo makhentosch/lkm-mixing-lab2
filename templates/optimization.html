@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Оптимизация{% endblock %}
+{% block content %}
+<h1 class="page-title">Оптимизация режима смешивания</h1>
+
+<section class="card">
+    <p>Критерий оптимальности: минимум условных энергозатрат при ограничении на однородность.</p>
+    $$ E(n, t) = a\,n^2 t \rightarrow \min, \qquad H(t, n) \ge H_{	ext{треб}} $$
+    <p><b>Алгоритм (перебор по сетке):</b></p>
+    <ol>
+        <li>Скорость \(n\) перебирается от \(n_{min}\) до \(n_{max}\) с шагом \(\Delta n\).</li>
+        <li>Для каждой скорости время \(t\) перебирается от \(t_{min}\) с шагом \(\Delta t\).</li>
+        <li>Находится первое время, при котором \(H \ge H_{	ext{треб}}\). Большее время брать нет смысла: энергозатраты будут только больше.</li>
+        <li>Для найденной пары \((n, t)\) считается \(E\) и сравнивается с текущим минимумом.</li>
+        <li>Результат сверяется с аналитическим решением.</li>
+    </ol>
+</section>
+
+<div class="grid-side">
+    <section class="card">
+        <h2>Параметры поиска</h2>
+        <form id="optForm" novalidate>
+            <div class="form-grid two">
+                <label>Требуемая H, %
+                    <input type="number" name="h_req" min="50" max="99.9" value="95" step="0.5">
+                    <span class="error" data-err="h_req"></span>
+                </label>
+                <label>Коэффициент k
+                    <input type="number" name="k" min="0.0001" max="0.01" value="0.001" step="0.0001">
+                    <span class="error" data-err="k"></span>
+                </label>
+                <label>Коэффициент a
+                    <input type="number" name="a" min="0.00001" max="0.01" value="0.0001" step="0.00001">
+                    <span class="error" data-err="a"></span>
+                </label>
+                <span></span>
+                <label>n min, об/мин
+                    <input type="number" name="n_lo" min="100" max="500" value="100" step="10">
+                    <span class="error" data-err="n_lo"></span>
+                </label>
+                <label>n max, об/мин
+                    <input type="number" name="n_hi" min="100" max="500" value="500" step="10">
+                    <span class="error" data-err="n_hi"></span>
+                </label>
+                <label>t min, мин
+                    <input type="number" name="t_lo" min="1" max="20" value="1" step="1">
+                    <span class="error" data-err="t_lo"></span>
+                </label>
+                <label>t max, мин
+                    <input type="number" name="t_hi" min="1" max="20" value="20" step="1">
+                    <span class="error" data-err="t_hi"></span>
+                </label>
+                <label>Шаг Δn, об/мин
+                    <input type="number" name="dn" min="0.5" max="50" value="1" step="1">
+                    <span class="error" data-err="dn"></span>
+                </label>
+                <label>Шаг Δt, мин
+                    <input type="number" name="dt" min="0.01" max="2" value="0.1" step="0.05">
+                    <span class="error" data-err="dt"></span>
+                </label>
+            </div>
+            <div class="btns">
+                <button type="submit" class="btn">Оптимизировать</button>
+                <button type="button" class="btn btn-light" id="resetBtn">Сбросить параметры</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Оптимальный режим</h2>
+        <div class="stats">
+            <div class="stat accent"><span>Скорость n</span><b id="oN">-</b></div>
+            <div class="stat accent"><span>Время t</span><b id="oT">-</b></div>
+            <div class="stat"><span>Однородность H</span><b id="oH">-</b></div>
+            <div class="stat"><span>Энергозатраты E</span><b id="oE">-</b></div>
+        </div>
+        <div id="oStatus" class="status"></div>
+        <p id="oInfo" class="note"></p>
+        <p id="oAnalytic" class="note"></p>
+    </section>
+</div>
+
+<section class="card">
+    <h2>Минимальные энергозатраты для каждой скорости</h2>
+    <div class="chart-box tall"><canvas id="optChart"></canvas></div>
+    <p class="note">Для каждой скорости показано наименьшее время, при котором выполняется условие по однородности,
+        и соответствующие энергозатраты. Скорости, при которых требуемая однородность не достигается за t max, на графике отсутствуют.</p>
+</section>
+
+<section class="card">
+    <h2>Сравнение допустимых режимов</h2>
+    <div class="table-wrap"><table class="table" id="optTable"></table></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/optimization.js') }}"></script>
+{% endblock %}

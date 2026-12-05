@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}Моделирование{% endblock %}
+{% block content %}
+<h1 class="page-title">Моделирование процесса смешивания</h1>
+
+<div class="grid-side">
+    <section class="card">
+        <h2>Исходные данные</h2>
+        <form id="simForm" novalidate>
+            <label>Объём смеси V, л
+                <input type="number" name="V" value="200" min="1" max="10000" step="1">
+                <span class="error" data-err="V"></span>
+            </label>
+
+            <label>Скорость вращения мешалки n, об/мин: <b id="nOut">300</b>
+                <input type="range" id="nRange" min="100" max="500" step="10" value="300">
+                <input type="number" name="n" value="300" min="100" max="500" step="1">
+                <span class="error" data-err="n"></span>
+            </label>
+
+            <label>Время смешивания t, мин: <b id="tOut">10</b>
+                <input type="range" id="tRange" min="1" max="20" step="0.5" value="10">
+                <input type="number" name="t" value="10" min="1" max="20" step="0.1">
+                <span class="error" data-err="t"></span>
+            </label>
+
+            <label>Коэффициент интенсивности смешивания k
+                <select id="kSelect">
+                    <option value="0.0005">0,0005 (вязкая смола)</option>
+                    <option value="0.001" selected>0,001 (по заданию)</option>
+                    <option value="0.0015">0,0015 (жидкий состав)</option>
+                    <option value="custom">свой вариант</option>
+                </select>
+                <input type="number" name="k" value="0.001" min="0.0001" max="0.01" step="0.0001">
+                <span class="error" data-err="k"></span>
+            </label>
+
+            <label>Требуемая однородность, %
+                <input type="number" name="h_req" value="95" min="50" max="99.9" step="0.5">
+                <span class="error" data-err="h_req"></span>
+            </label>
+
+            <label>Коэффициент энергозатрат a
+                <input type="number" name="a" value="0.0001" min="0.00001" max="0.01" step="0.00001">
+                <span class="error" data-err="a"></span>
+            </label>
+
+            <div class="btns">
+                <button type="submit" class="btn">Рассчитать</button>
+                <button type="button" class="btn btn-light" id="resetBtn">Сбросить параметры</button>
+            </div>
+            <label class="check"><input type="checkbox" id="autoCalc" checked> пересчитывать автоматически</label>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Результаты расчёта</h2>
+        <div class="stats">
+            <div class="stat"><span>Однородность H</span><b id="rH">-</b></div>
+            <div class="stat"><span>Энергозатраты E</span><b id="rE">-</b></div>
+            <div class="stat"><span>На 1 литр</span><b id="rEV">-</b></div>
+            <div class="stat"><span>Нужное время при этой n</span><b id="rTneed">-</b></div>
+        </div>
+        <div id="rStatus" class="status"></div>
+        <div class="chart-box"><canvas id="simChart"></canvas></div>
+        <div class="btns">
+            <button class="btn btn-light" id="addExpBtn">Добавить режим в эксперименты</button>
+            <span id="addMsg" class="note"></span>
+        </div>
+    </section>
+</div>
+
+<section class="card">
+    <h2>Расчёт концентрации растворителя в смесителе</h2>
+    <p>Расчёт по модели \(C(t) = C_0 e^{-t/T} + P(1 - e^{-t/T})\). Объём смесителя берётся из поля "Объём смеси" выше.</p>
+    <form id="lkmForm" novalidate>
+        <div class="form-grid">
+            <label>Расход смолы G1, л/мин
+                <input type="number" name="G1" min="0.1" max="1000" value="40" step="1">
+                <span class="error" data-err="G1"></span>
+            </label>
+            <label>Растворитель в смоле C1, %
+                <input type="number" name="C1" min="0" max="100" value="40" step="1">
+                <span class="error" data-err="C1"></span>
+            </label>
+            <label>Расход растворителя G2, л/мин
+                <input type="number" name="G2" min="0.1" max="1000" value="10" step="1">
+                <span class="error" data-err="G2"></span>
+            </label>
+            <label>Концентрация растворителя C2, %
+                <input type="number" name="C2" min="0" max="100" value="100" step="1">
+                <span class="error" data-err="C2"></span>
+            </label>
+            <label>Начальная концентрация C0, %
+                <input type="number" name="C0" min="0" max="100" value="40" step="1">
+                <span class="error" data-err="C0"></span>
+            </label>
+            <label>Cmin, %
+                <input type="number" name="Cmin" min="0" max="100" value="50" step="0.5">
+                <span class="error" data-err="Cmin"></span>
+            </label>
+            <label>Cmax, %
+                <input type="number" name="Cmax" min="0" max="100" value="54" step="0.5">
+                <span class="error" data-err="Cmax"></span>
+            </label>
+        </div>
+        <span class="error" data-err="V"></span>
+        <div class="btns">
+            <button type="submit" class="btn">Рассчитать</button>
+            <button type="button" class="btn btn-light" id="lkmReset">Сбросить параметры</button>
+        </div>
+    </form>
+    <div class="stats">
+        <div class="stat"><span>Расход G</span><b id="lG">-</b></div>
+        <div class="stat"><span>Установившаяся P</span><b id="lP">-</b></div>
+        <div class="stat"><span>Постоянная времени T</span><b id="lT">-</b></div>
+        <div class="stat"><span>Время 3T</span><b id="l95">-</b></div>
+        <div class="stat"><span>Вход в коридор</span><b id="lSet">-</b></div>
+    </div>
+    <div class="chart-box"><canvas id="lkmChart"></canvas></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/simulation.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Визуализация{% endblock %}
+{% block content %}
+<h1 class="page-title">Визуализация результатов</h1>
+
+<section class="card">
+    <h2>Параметры</h2>
+    <form id="chartForm" class="form-grid" novalidate>
+        <label>Скорость n, об/мин: <b id="nOut">300</b>
+            <input type="range" name="n" min="100" max="500" step="10" value="300">
+            <span class="error" data-err="n"></span>
+        </label>
+        <label>Время t, мин: <b id="tOut">10</b>
+            <input type="range" name="t" min="1" max="20" step="0.5" value="10">
+            <span class="error" data-err="t"></span>
+        </label>
+        <label>Коэффициент k
+            <input type="number" name="k" value="0.001" min="0.0001" max="0.01" step="0.0001">
+            <span class="error" data-err="k"></span>
+        </label>
+        <label>Коэффициент a
+            <input type="number" name="a" value="0.0001" min="0.00001" max="0.01" step="0.00001">
+            <span class="error" data-err="a"></span>
+        </label>
+    </form>
+    <p class="note">Графики перестраиваются сразу при изменении параметров. На графиках можно наводить
+        курсор на точки и скрывать линии кликом по легенде.</p>
+</section>
+
+<div class="grid-2">
+    <section class="card">
+        <h2>Однородность от времени</h2>
+        <div class="chart-box"><canvas id="chartTime"></canvas></div>
+    </section>
+    <section class="card">
+        <h2>Однородность от скорости</h2>
+        <div class="chart-box"><canvas id="chartSpeed"></canvas></div>
+    </section>
+</div>
+
+<section class="card">
+    <h2>Энергозатраты от скорости вращения</h2>
+    <div class="chart-box"><canvas id="chartEnergy"></canvas></div>
+    <p class="note">Энергозатраты растут пропорционально квадрату скорости, поэтому кривые получаются параболами.</p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

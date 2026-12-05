@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+<section class="hero">
+    <p class="hero-sub">Лабораторная работа № 2</p>
+    <h1>Моделирование процесса приготовления лакокрасочных материалов</h1>
+    <p>Web-приложение для расчёта, визуализации и оптимизации процесса смешивания компонентов ЛКМ в смесительной установке</p>
+    <div class="hero-btns">
+        <a href="/simulation" class="btn">Перейти к расчёту</a>
+        <a href="/theory" class="btn btn-light">Теория</a>
+    </div>
+</section>
+
+<div class="grid-2">
+    <section class="card">
+        <h2>Цель работы</h2>
+        <p>Разработать интерактивное Web-приложение для математического моделирования,
+            визуализации и оптимизации технологического процесса смешивания компонентов
+            лакокрасочного материала.</p>
+
+        <h3>Задачи</h3>
+        <ol>
+            <li>Изучить процесс приготовления ЛКМ и принцип работы смесителя.</li>
+            <li>Составить математическую модель однородности смеси и энергозатрат.</li>
+            <li>Реализовать расчёт однородности при разных скоростях и времени смешивания.</li>
+            <li>Построить графики зависимости однородности от времени и скорости.</li>
+            <li>Реализовать алгоритм поиска режима с минимальными энергозатратами.</li>
+            <li>Провести вычислительные эксперименты и сделать выводы.</li>
+        </ol>
+    </section>
+
+    <section class="card">
+        <h2>Описание технологического процесса</h2>
+        <p>Лакокрасочные материалы готовят в смесительных агрегатах объёмом \(V\).
+            В смеситель непрерывно подаются смола с расходом \(G_1\) (содержит растворитель
+            с концентрацией \(C_1\)) и чистый растворитель с расходом \(G_2\)
+            (концентрация \(C_2 = 100\%\)).</p>
+        <p>Мешалка, вращаясь со скоростью \(n\) об/мин, перемешивает компоненты.
+            На выходе получается готовый ЛКМ с расходом \(G = G_1 + G_2\) и
+            концентрацией растворителя \(C\).</p>
+        <p>Качество смеси оценивается степенью однородности \(H\), %. Чем выше скорость и
+            дольше смешивание, тем однороднее смесь, но тем больше расходуется энергии.
+            Поэтому нужно подобрать режим, при котором однородность не ниже требуемой,
+            а затраты энергии минимальны.</p>
+    </section>
+</div>
+
+<section class="card">
+    <h2>Схема смесительной установки</h2>
+    <div class="scheme">
+        <svg viewBox="0 0 820 440" xmlns="http://www.w3.org/2000/svg" class="scheme-svg">
+            <defs>
+                <marker id="arr" viewBox="0 0 10 10" markerWidth="18" markerHeight="18" markerUnits="userSpaceOnUse" refX="6" refY="5" orient="auto">
+                    <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+                </marker>
+            </defs>
+
+            <!-- ёмкость со смолой -->
+            <rect x="40" y="30" width="130" height="110" rx="8" fill="#fff" stroke="#334155" stroke-width="2"/>
+            <rect x="42" y="65" width="126" height="73" rx="6" fill="#d97706" opacity="0.85"/>
+            <text x="105" y="22" text-anchor="middle" class="sv-title">Смола</text>
+            <text x="105" y="100" text-anchor="middle" class="sv-light">G1, C1</text>
+
+            <!-- ёмкость с растворителем -->
+            <rect x="650" y="30" width="130" height="110" rx="8" fill="#fff" stroke="#334155" stroke-width="2"/>
+            <rect x="652" y="65" width="126" height="73" rx="6" fill="#7dd3fc" opacity="0.9"/>
+            <text x="715" y="22" text-anchor="middle" class="sv-title">Растворитель</text>
+            <text x="715" y="100" text-anchor="middle" class="sv-dark">G2, C2 = 100%</text>
+
+            <!-- трубы подачи -->
+            <path d="M105 140 V150 H300 V205" fill="none" stroke="#d97706" stroke-width="8"/>
+            <path d="M715 140 V150 H520 V205" fill="none" stroke="#38bdf8" stroke-width="8"/>
+            <circle r="5" fill="#92400e" class="drop drop1"><animateMotion dur="2.5s" repeatCount="indefinite" path="M105 140 V150 H300 V205"/></circle>
+            <circle r="5" fill="#0369a1" class="drop drop2"><animateMotion dur="2.5s" repeatCount="indefinite" path="M715 140 V150 H520 V205"/></circle>
+
+            <!-- двигатель -->
+            <rect x="370" y="40" width="80" height="50" rx="6" fill="#64748b"/>
+            <text x="410" y="70" text-anchor="middle" class="sv-light">М</text>
+            <text x="470" y="60" class="sv-small">Привод, n об/мин</text>
+            <line x1="410" y1="90" x2="410" y2="340" stroke="#334155" stroke-width="6"/>
+
+            <!-- смеситель -->
+            <path d="M260 160 V350 Q260 390 300 390 H520 Q560 390 560 350 V160" fill="#fff" stroke="#334155" stroke-width="3"/>
+            <path d="M263 215 V350 Q263 387 300 387 H520 Q557 387 557 350 V215 Z" fill="#c2803a" opacity="0.75"/>
+            <text x="575" y="250" class="sv-small">Смеситель</text>
+            <text x="575" y="268" class="sv-small">объём V</text>
+
+            <!-- лопасти мешалки -->
+            <g class="impeller">
+                <rect x="345" y="330" width="130" height="12" rx="4" fill="#1e293b"/>
+                <rect x="404" y="322" width="12" height="28" rx="3" fill="#1e293b"/>
+            </g>
+
+            <!-- выход -->
+            <path d="M410 390 V415 H640" fill="none" stroke="#b45309" stroke-width="8" marker-end="url(#arr)"/>
+            <circle r="5" fill="#78350f"><animateMotion dur="2s" repeatCount="indefinite" path="M410 390 V415 H640"/></circle>
+            <rect x="650" y="370" width="150" height="62" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+            <text x="725" y="396" text-anchor="middle" class="sv-title">Готовый ЛКМ</text>
+            <text x="725" y="418" text-anchor="middle" class="sv-small">G = G1 + G2, C</text>
+        </svg>
+    </div>
+    <p class="note">На схеме: компоненты на входе (смола и растворитель), смеситель с мешалкой и
+        готовая смесь на выходе. Анимация показывает направление движения потоков.</p>
+</section>
+
+<section class="card">
+    <h2>Разделы приложения</h2>
+    <div class="links-grid">
+        <a href="/theory" class="link-card"><b>Теория</b><span>принцип работы смесителя, параметры процесса</span></a>
+        <a href="/model" class="link-card"><b>Мат. модель</b><span>формулы, переменные, ограничения</span></a>
+        <a href="/simulation" class="link-card"><b>Моделирование</b><span>ввод данных и расчёт однородности</span></a>
+        <a href="/charts" class="link-card"><b>Визуализация</b><span>графики H(t) и H(n)</span></a>
+        <a href="/optimization" class="link-card"><b>Оптимизация</b><span>поиск оптимальных n и t</span></a>
+        <a href="/results" class="link-card"><b>Результаты</b><span>эксперименты, сравнение, выводы</span></a>
+    </div>
+</section>
+{% endblock %}
